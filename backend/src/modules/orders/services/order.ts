@@ -38,7 +38,8 @@ export const createOrder = async (req: Request, res: Response, next: NextFunctio
             });
         }
 
-        if (new Date(due_date) <= new Date()) {
+        let endOfDueDate = new Date(due_date).setHours(23, 59, 59, 999)
+        if (new Date(endOfDueDate) <= new Date()) {
             return res.status(400).json({
                 success: false,
                 message: 'Due date must be future date'
@@ -48,7 +49,7 @@ export const createOrder = async (req: Request, res: Response, next: NextFunctio
         const order = await db.orm.public.orders.create({
             product_name,
             quantity: quantityNumber,
-            due_date: new Date(due_date),
+            due_date: new Date(endOfDueDate),
         })
 
         return res.status(201).json({
