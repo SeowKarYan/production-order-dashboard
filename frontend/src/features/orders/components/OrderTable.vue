@@ -71,7 +71,7 @@ onMounted(() => {
                             Cancel
                         </v-btn>
 
-                        <v-btn color="primary" type="submit">
+                        <v-btn color="primary" type="submit" :loading="loading">
                             Save Changes
                         </v-btn>
                     </div>

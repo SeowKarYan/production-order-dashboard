@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useOrderStore } from '../stores/order';
+import { storeToRefs } from 'pinia';
 
 const dialog = ref(false)
 const createForm = ref({
@@ -10,6 +11,8 @@ const createForm = ref({
 })
 
 const orderStore = useOrderStore();
+
+const { loading } = storeToRefs(orderStore)
 
 const OpenDialog = () => {
     createForm.value = {
@@ -59,7 +62,7 @@ const handleCreate = async () => {
                             Cancel
                         </v-btn>
 
-                        <v-btn color="primary" type="submit">
+                        <v-btn color="primary" type="submit" :loading="loading">
                             Submit
                         </v-btn>
                     </div>
