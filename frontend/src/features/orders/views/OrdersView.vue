@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import Toolbar from '@/components/Toolbar.vue';
-
-
+import OrderTable from '../components/OrderTable.vue';
 </script>
 
 <template>
-    <div>
-        <Toolbar title="Order Dashboard" />
-    </div>
+    <Toolbar title="Order Dashboard" />
+
+    <OrderTable />
 </template>

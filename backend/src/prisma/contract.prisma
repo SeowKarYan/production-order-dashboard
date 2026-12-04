@@ -1,0 +1,11 @@
+// use prisma-8
+
+model orders {
+  id           String             @id @onCreate(uuid())
+  product_name String             
+  quantity     Int
+  status       String             @default("Pending")
+  due_date     DateTime
+  created_at   DateTime           @default(now()) @onCreate(now())
+  updated_at   temporal.UpdatedAt
+}

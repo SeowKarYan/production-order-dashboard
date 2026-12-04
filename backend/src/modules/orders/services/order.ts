@@ -1,13 +1,15 @@
 import type { Request, Response, NextFunction } from "express";
+import { db } from "../../../prisma/db.ts";
 
 export const getOrders = async (req: Request, res: Response, next: NextFunction) => {
     try {
-
-
+        const orders = await db.orm.public.orders
+            .orderBy((o) => o.created_at.desc())
+            .all()
 
         return res.status(200).json({
             success: true,
-            // data: orders,
+            data: orders,
             message: "Fetch orders successfully!"
         });
     } catch (error) {
@@ -18,11 +20,40 @@ export const getOrders = async (req: Request, res: Response, next: NextFunction)
 
 export const createOrder = async (req: Request, res: Response, next: NextFunction) => {
     try {
+        const { product_name, quantity, due_date } = req.body
 
+        if (!product_name || !quantity || !due_date) {
+            return res.status(400).json({
+                success: false,
+                message: "Missing Required Fields"
+            })
+        }
+
+        const quantityNumber = Number(quantity)
+
+        if (!Number.isInteger(quantityNumber) || quantityNumber <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'Quantity must be a positive integer'
+            });
+        }
+
+        if (new Date(due_date) <= new Date()) {
+            return res.status(400).json({
+                success: false,
+                message: 'Due date must be future date'
+            });
+        }
+
+        const order = await db.orm.public.orders.create({
+            product_name,
+            quantity: quantityNumber,
+            due_date: new Date(due_date),
+        })
 
         return res.status(201).json({
             success: true,
-            //data: orders,
+            data: order,
             message: "Order created successfully!"
         });
     } catch (error) {
@@ -33,11 +64,41 @@ export const createOrder = async (req: Request, res: Response, next: NextFunctio
 
 export const updateOrder = async (req: Request, res: Response, next: NextFunction) => {
     try {
+        const { id } = req.params
+        const { status } = req.body
 
+        if (!status) {
+            return res.status(400).json({
+                success: false,
+                message: "Missing Required Fields"
+            })
+        }
+
+        if (typeof id !== 'string') {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid order ID'
+            })
+        }
+
+        const order = await db.orm.public.orders
+            .where({ id })
+            .first()
+
+        if (!order) {
+            return res.status(404).json({
+                success: false,
+                message: 'Order not found'
+            });
+        }
+
+        const updatedOrder = await db.orm.public.orders
+            .where({ id })
+            .update({ status })
 
         return res.status(200).json({
             success: true,
-            //data: orders,
+            data: updatedOrder,
             message: "Order updated successfully!"
         });
     } catch (error) {

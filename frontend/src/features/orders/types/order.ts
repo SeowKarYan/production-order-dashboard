@@ -1,7 +1,6 @@
 export type createOrdersRequest = {
     product_name: string;
     quantity: number;
-    status: string;
     due_date: string;
 }
 

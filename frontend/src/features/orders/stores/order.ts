@@ -14,7 +14,8 @@ export const useOrderStore = defineStore('orders', () => {
     error.value = null
 
     try {
-      orders.value = await fetchOrdersApi()
+      const response = await fetchOrdersApi()
+      orders.value = response.data
     } catch (err) {
       error.value = getApiErrorMessage(err, 'Failed to fetch orders')
     } finally {
@@ -36,7 +37,7 @@ export const useOrderStore = defineStore('orders', () => {
     }
   }
 
-  const updateOrder = async (id: number, data: updateOrdersRequest) => {
+  const updateOrder = async (id: string, data: updateOrdersRequest) => {
     loading.value = true
     error.value = null
 

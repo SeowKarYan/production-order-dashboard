@@ -13,7 +13,7 @@ export async function fetchOrdersApi() {
     return response.data
 }
 
-export async function updateOrdersApi(id: number, body: updateOrdersRequest) {
+export async function updateOrdersApi(id: string, body: updateOrdersRequest) {
     const response = await api.patch(`${baseURL}/${id}`, body)
     return response.data
 }

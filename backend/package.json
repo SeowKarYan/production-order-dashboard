@@ -5,23 +5,35 @@
   "main": "server.ts",
   "scripts": {
     "dev": "node --watch src/server.ts",
-    "start": "node src/server.ts"
+    "start": "node src/server.ts",
+    "contract:emit": "prisma contract emit",
+    "db:init": "prisma db init",
+    "db:seed": "tsx src/prisma/seed.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@prisma/orm-family-sql": "^8.0.0-rc.28",
+    "@prisma/orm-framework": "^8.0.0-rc.28",
+    "@prisma/orm-postgres": "^8.0.0-rc.28",
+    "@prisma/orm-target-postgres": "^8.0.0-rc.28",
+    "@prisma/orm-toolchain": "^8.0.0-rc.28",
+    "@types/pg": "^8.23.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "pg": "^8.23.1",
+    "temporal-polyfill": "^1.0.9"
   },
   "devDependencies": {
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
+    "prisma": "^8.0.0-rc.39",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
