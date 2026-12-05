@@ -80,11 +80,30 @@ Open the local URL printed by Vite (typically `http://localhost:5173`). Requests
 
 Run these from the relevant `backend` or `frontend` directory:
 
-Directory | Command | Purpose |
+| Directory | Command | Purpose |
 |---|---|---|
 | Backend | `npm run test:unit` | Run backend unit tests | 
+| Backend | `npm run test:coverage` | Show test coverage report | 
 | Frontend | `npm run test:unit` | Run frontend unit tests | 
 | Frontend | `npm run build` | Frontend type-check and production build | 
+
+## API Overview
+Order routes:
+
+- `GET /api/orders` - Retrieve a list of production orders.
+- `POST /api/orders` - Create a new production order.
+- `PATCH /api/orders/:id` - Update the status of an existing order
+
+## Testing strategy
+Backend unit tests focus on input validation, business logic, API integration
+| Testing Strategy | Description |
+|---|---|
+| Input Validation | Verify required fields, quantity positive value, valid due date, allowed status values | 
+| Business Logic | Ensure order creation and status updates follow the expected business rules | 
+| API Integration | Test HTTP response codes, response payloads and error handling |
+
+## Test case and test coverage
+![test-coverage](docs/backend-test-coverage.png)
 
 ## Scalability and future improvements
 
@@ -109,3 +128,19 @@ These are recommended improvements, not features currently implemented.
 ## How this supports SuDu AI
 
 The Production Order Dashboard supports SuDu AI's goal of automating 80% of routine operations by centralizing production order management and reducing the need for manual tracking and administrative work. Users can create orders, monitor production progress, update statuses, and track upcoming deadlines through a single interface. This improves operational visibility, reduces repetitive manual updates, and helps minimize human errors caused by scattered information or manual record-keeping. By making routine production management more organized and efficient, employees can spend less time on administrative tasks and focus more on decision-making and higher-value activities. The dashboard also provides a foundation for future automation, such as automatic status notifications, overdue order alerts, and AI-powered production planning.
+
+## AI Usage Documentation
+Github Copilot is using in this task to generate all the test code. 
+
+Exact prompt provided to the AI: 
+`Install and setup the unit test framework, then write at least two unit tests for the backend (e.g., testing order creation and validation) using a framework `
+
+Output received from the AI:
+- Installed Vitest in the backend
+- Created vitest config file
+- Created order.test.ts test code file
+
+![ai-usage](docs/ai-prompt.png)
+
+Modified the AI's output:
+- order.test.ts file is create under services folder, I moved the file into tests folder, the tests folder can have all the test code include unit test and integration test.

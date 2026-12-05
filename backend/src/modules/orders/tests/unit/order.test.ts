@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const {
   createOrderMock,
@@ -32,6 +32,10 @@ vi.mock('../../../../prisma/db.ts', () => ({
 }));
 
 import { createOrder, getOrders, updateOrder } from '../../services/order';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 orderByMock.mockImplementation(() => ({ all: getOrdersMock }));
 whereOrderMock.mockImplementation(() => ({
@@ -143,6 +147,28 @@ describe('createOrder', () => {
       message: 'Missing Required Fields',
     });
   });
+
+  it('forwards errors when creating an order fails', async () => {
+    const error = new Error('Database unavailable');
+    createOrderMock.mockRejectedValue(error);
+    const req = {
+      body: {
+        product_name: 'Widget',
+        quantity: 1,
+        due_date: '2099-12-31',
+      },
+    } as Request;
+    const res = createResponse();
+    const next = vi.fn();
+    vi.spyOn(console, 'error').mockImplementation(() => { });
+
+    await createOrder(req, res, next);
+
+    expect(createOrderMock).toHaveBeenCalledOnce();
+    expect(next).toHaveBeenCalledWith(error);
+    expect(res.status).not.toHaveBeenCalled();
+    expect(res.json).not.toHaveBeenCalled();
+  });
 });
 
 describe('getOrders', () => {
@@ -166,6 +192,20 @@ describe('getOrders', () => {
       message: 'Fetch orders successfully!',
     });
   });
+
+  it('forwards errors when fetching orders fails', async () => {
+    const error = new Error('Database unavailable');
+    getOrdersMock.mockRejectedValue(error);
+    const next = vi.fn();
+    const res = createResponse();
+    vi.spyOn(console, 'error').mockImplementation(() => { });
+
+    await getOrders({} as Request, res, next);
+
+    expect(next).toHaveBeenCalledWith(error);
+    expect(res.status).not.toHaveBeenCalled();
+    expect(res.json).not.toHaveBeenCalled();
+  });
 });
 
 describe('updateOrder', () => {
@@ -175,12 +215,12 @@ describe('updateOrder', () => {
 
   it('updates an order successfully', async () => {
     const existingOrder = { id: 'order-1', status: 'Pending' };
-    const updatedOrder = { id: 'order-1', status: 'Completed' };
+    const updatedOrder = { id: 'order-1', status: 'In Progress' };
     firstOrderMock.mockResolvedValue(existingOrder);
     updateOrderMock.mockResolvedValue(updatedOrder);
     const req = {
       params: { id: 'order-1' },
-      body: { status: 'Completed' },
+      body: { status: 'In Progress' },
     } as unknown as Request;
     const res = createResponse();
 
@@ -188,7 +228,7 @@ describe('updateOrder', () => {
 
     expect(whereOrderMock).toHaveBeenCalledWith({ id: 'order-1' });
     expect(firstOrderMock).toHaveBeenCalledOnce();
-    expect(updateOrderMock).toHaveBeenCalledWith({ status: 'Completed' });
+    expect(updateOrderMock).toHaveBeenCalledWith({ status: 'In Progress' });
     expect(res.status).toHaveBeenCalledWith(200);
     expect(res.json).toHaveBeenCalledWith({
       success: true,
@@ -212,5 +252,60 @@ describe('updateOrder', () => {
       success: false,
       message: 'Missing Required Fields',
     });
+  });
+
+  it('rejects an unsupported order status', async () => {
+    const req = {
+      params: { id: 'order-1' },
+      body: { status: 'Cancelled' },
+    } as unknown as Request;
+    const res = createResponse();
+
+    await updateOrder(req, res, vi.fn());
+
+    expect(whereOrderMock).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({
+      success: false,
+      message: 'Invalid Order Status',
+    });
+  });
+
+  it('returns not found when the order does not exist', async () => {
+    firstOrderMock.mockResolvedValue(null);
+    const req = {
+      params: { id: 'missing-order' },
+      body: { status: 'Completed' },
+    } as unknown as Request;
+    const res = createResponse();
+
+    await updateOrder(req, res, vi.fn());
+
+    expect(whereOrderMock).toHaveBeenCalledWith({ id: 'missing-order' });
+    expect(updateOrderMock).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(404);
+    expect(res.json).toHaveBeenCalledWith({
+      success: false,
+      message: 'Order not found',
+    });
+  });
+
+  it('forwards errors when updating an order fails', async () => {
+    const error = new Error('Database unavailable');
+    firstOrderMock.mockResolvedValue({ id: 'order-1', status: 'Pending' });
+    updateOrderMock.mockRejectedValue(error);
+    const req = {
+      params: { id: 'order-1' },
+      body: { status: 'Completed' },
+    } as unknown as Request;
+    const res = createResponse();
+    const next = vi.fn();
+    vi.spyOn(console, 'error').mockImplementation(() => { });
+
+    await updateOrder(req, res, next);
+
+    expect(next).toHaveBeenCalledWith(error);
+    expect(res.status).not.toHaveBeenCalled();
+    expect(res.json).not.toHaveBeenCalled();
   });
 });
