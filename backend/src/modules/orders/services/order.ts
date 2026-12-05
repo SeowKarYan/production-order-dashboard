@@ -75,6 +75,14 @@ export const updateOrder = async (req: Request, res: Response, next: NextFunctio
             })
         }
 
+        let orderStatus = ["Pending", "In Progress", "Completed"]
+        if (!orderStatus.includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid Order Status"
+            })
+        }
+
         if (typeof id !== 'string') {
             return res.status(400).json({
                 success: false,
