@@ -2,6 +2,7 @@ import express, { type Express, type Request, type Response, type NextFunction }
 import cookieParser from "cookie-parser";
 import cors from "cors";
 
+import authRoutes from "./modules/auth/routes/auth.ts"
 import orderRoute from "./modules/orders/routes/order.ts"
 
 const app: Express = express();
@@ -19,6 +20,7 @@ app.use(cors({
 }));
 
 // Routes
+app.use("/api/auth", authRoutes);
 app.use("/api/orders", orderRoute);
 
 // Error handling middleware 

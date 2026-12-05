@@ -49,6 +49,8 @@ Create `backend/.env` with your local PostgreSQL connection and app settings:
 
 ```env
 DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/production_orders"
+JWT_SECRET=your_jwt_secret
+NODE_ENV=development
 PORT=5000
 FRONTEND_URL="http://localhost:5173"
 ```
@@ -59,6 +61,7 @@ Replace `USER`, `PASSWORD`, and the database name with values for your PostgreSQ
 cd backend
 npm install # install backend dependencies
 npm run db:init # create database table and column
+npm run db:seed # create default login account
 npm run dev # run backend in development mode
 ```
 
@@ -76,6 +79,11 @@ npm run dev # run frontend in development mode
 
 Open the local URL printed by Vite (typically `http://localhost:5173`). Requests to `/api` are proxied to the backend.
 
+### Login Account
+| Email | Password |
+|---|---|
+| test@gmail.com | 123456 |
+
 ### Useful commands
 
 Run these from the relevant `backend` or `frontend` directory:
@@ -88,8 +96,11 @@ Run these from the relevant `backend` or `frontend` directory:
 | Frontend | `npm run build` | Frontend type-check and production build | 
 
 ## API Overview
-Order routes:
+Auth routes:
+- `POST /api/auth/login` - User login
+- `POST /api/auth/logout` - User logout
 
+Order routes:
 - `GET /api/orders` - Retrieve a list of production orders.
 - `POST /api/orders` - Create a new production order.
 - `PATCH /api/orders/:id` - Update the status of an existing order
